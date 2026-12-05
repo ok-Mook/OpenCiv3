@@ -1,0 +1,48 @@
+# iPadOS proof of concept
+
+Baseline: upstream Development at `cfc85d79fadca884b1ca1deeb6497e9966e08e40`. Target: physical ARM64 iPad, landscape, standalone mode, Godot 4.4.1 .NET and .NET 8. No proprietary Civ III assets are to be committed. Keep desktop behavior unchanged.
+
+## Validation gates
+
+- [x] Fork and isolate development branch.
+- [ ] Verify Mac prerequisites (Xcode, Godot .NET, matching export templates, .NET 8 SDK, Git LFS).
+- [ ] Clone with recursive submodules and LFS; establish desktop build and standalone startup baseline.
+- [ ] Run existing engine tests and record failures before port changes.
+- [ ] Create a minimal Godot C# iOS export and run on a physical device, using matching toolchain.
+- [ ] Validate MoonSharp Lua execution, C# userdata, enum registration, and ruleset decoding under device AOT.
+- [ ] Add an iOS export preset and resource staging, preserving real filesystem access for Lua/Text/Assets.
+- [ ] Select standalone mode on first iOS launch; route settings, logs and saves to writable sandbox storage.
+- [ ] Launch main menu, generate a map, advance one turn, save and reload, relaunch.
+- [ ] Check desktop regressions. Touch UI and original asset import are later milestones.
+
+## Mac baseline (when available)
+
+```sh
+dotnet --list-sdks
+xcodebuild -version
+xcode-select -p
+git lfs version
+git clone --branch ios/proof-of-concept --recurse-submodules https://github.com/ok-Mook/OpenCiv3.git
+cd OpenCiv3
+git lfs pull
+git submodule status --recursive
+dotnet build C7/C7.sln
+dotnet test C7/C7.sln --no-build
+```
+
+The Assets submodule uses an SSH URL; if checkout fails due to SSH authentication, configure a local HTTPS URL for that submodule rather than changing upstream metadata. Open `C7/project.godot` in Godot 4.4.1 .NET and verify standalone mode. No device testing has yet occurred.
+
+## Risk register
+
+| Risk | Source | Mitigation / test |
+|---|---|---|
+| AOT and trimming | C7Engine/Lua/GameMode.cs; C7/GlobalSingleton.cs | Probe dynamic type/enum registration and userdata calls; consider MoonSharp hardwiring or preserving metadata only if needed. |
+| Resource location | C7/GamePaths.cs; C7Engine/Lua/GameMode.cs | Stage physical Lua, Text and Assets directories within app bundle or extract from resource pack; keep writable files separate. |
+| First launch | C7Engine/C7Settings.cs; C7/GlobalSingleton.cs | Standalone defaults false upstream; choose standalone on iOS without changing desktop default. |
+| Serialization | C7Engine/C7GameData/Save; System.Text.Json dependency | Inspect actual serialization paths and exercise ruleset load, save and reload before selecting fixes. |
+| Signing/export | C7/export_presets.cfg | Generate preset using matching editor; keep personal signing settings out of git; verify SideStore IPA compatibility. |
+| Asset licensing | C7/Assets submodule | Retain upstream notices and inspect per-asset licenses before distribution. |
+
+## Scope and evidence
+
+This is a static audit and implementation plan, not a successful build. Godot iOS C# export is experimental; exact runtime/AOT settings and required Xcode version must be verified. No gameplay, engine version or desktop configuration changes are included in this commit.
