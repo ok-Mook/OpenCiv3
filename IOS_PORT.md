@@ -5,9 +5,9 @@ Baseline: upstream Development at `cfc85d79fadca884b1ca1deeb6497e9966e08e40`. Ta
 ## Validation gates
 
 - [x] Fork and isolate development branch.
-- [ ] Verify Mac prerequisites (Xcode, Godot .NET, matching export templates, .NET 8 SDK, Git LFS).
-- [ ] Clone with recursive submodules and LFS; establish desktop build and standalone startup baseline.
-- [ ] Run existing engine tests and record failures before port changes.
+- [x] Verify Mac prerequisites (Xcode, Godot .NET, matching export templates, .NET 8 SDK, Git LFS).
+- [x] Clone with recursive submodules and LFS; establish desktop build and standalone startup baseline.
+- [x] Run existing engine tests and record failures before port changes.
 - [ ] Create a minimal Godot C# iOS export and run on a physical device, using matching toolchain.
 - [ ] Validate MoonSharp Lua execution, C# userdata, enum registration, and ruleset decoding under device AOT.
 - [ ] Add an iOS export preset and resource staging, preserving real filesystem access for Lua/Text/Assets.
@@ -46,3 +46,9 @@ The Assets submodule uses an SSH URL; if checkout fails due to SSH authenticatio
 ## Scope and evidence
 
 This is a static audit and implementation plan, not a successful build. Godot iOS C# export is experimental; exact runtime/AOT settings and required Xcode version must be verified. No gameplay, engine version or desktop configuration changes are included in this commit.
+
+## Desktop baseline — 2026-12-05
+
+User-verified macOS 26.5.2 ARM64, Xcode 26.6, iOS SDK 26.5, Godot 4.4.1.stable.mono, SDKs 8.0.428 and 10.0.201. Build using SDK 10.0.201 targeting net8.0: 7 projects, 117 warnings, 0 errors. Tests: 392 total, 375 passed, 17 skipped (reasons unverified), 0 failed, 21.3 s. Standalone gameplay smoke test: 11/11 passed, including world generation, rendering, unit movement, city founding, turn progression, save/load and exit. Original Civ III assets not needed. Asset SSH resolved with local HTTPS override; font import repaired; direct game launch succeeded. No game source changes.
+
+Open risks: six ImageSharp advisories in EngineTests; .NET 8 workload verification warning; neither SDK lists installed workloads. Matching iOS template present (ios.zip, 172 MB). Next: isolated minimal C# iOS export, then MoonSharp probe. Device compilation unverified.
