@@ -30,7 +30,7 @@ dotnet build C7/C7.sln
 dotnet test C7/C7.sln --no-build
 ```
 
-The Assets submodule uses an SSH URL; if checkout fails due to SSH authentication, configure a local HTTPS URL for that submodule rather than changing upstream metadata. Open `C7/project.godot` in Godot 4.4.1 .NET and verify standalone mode. No device testing has yet occurred.
+The Assets submodule uses an SSH URL; if checkout fails due to SSH authentication, configure a local HTTPS URL for that submodule rather than changing upstream metadata. Open `C7/project.godot` in Godot 4.4.1 .NET and verify standalone mode. See the device probe checkpoint below for reported progress.
 
 ## Risk register
 
@@ -45,10 +45,25 @@ The Assets submodule uses an SSH URL; if checkout fails due to SSH authenticatio
 
 ## Scope and evidence
 
-This is a static audit and implementation plan, not a successful build. Godot iOS C# export is experimental; exact runtime/AOT settings and required Xcode version must be verified. No gameplay, engine version or desktop configuration changes are included in this commit.
+This document tracks the initial static audit, desktop validation and subsequent port checkpoints. Godot iOS C# export is experimental; exact runtime/AOT settings and required Xcode version must be verified. No gameplay, engine version or desktop configuration changes are included in this commit.
 
 ## Desktop baseline — 2026-12-05
 
 User-verified macOS 26.5.2 ARM64, Xcode 26.6, iOS SDK 26.5, Godot 4.4.1.stable.mono, SDKs 8.0.428 and 10.0.201. Build using SDK 10.0.201 targeting net8.0: 7 projects, 117 warnings, 0 errors. Tests: 392 total, 375 passed, 17 skipped (reasons unverified), 0 failed, 21.3 s. Standalone gameplay smoke test: 11/11 passed, including world generation, rendering, unit movement, city founding, turn progression, save/load and exit. Original Civ III assets not needed. Asset SSH resolved with local HTTPS override; font import repaired; direct game launch succeeded. No game source changes.
 
-Open risks: six ImageSharp advisories in EngineTests; .NET 8 workload verification warning; neither SDK lists installed workloads. Matching iOS template present (ios.zip, 172 MB). Next: isolated minimal C# iOS export, then MoonSharp probe. Device compilation unverified.
+Open risks: six ImageSharp advisories in EngineTests; .NET 8 workload verification warning; neither SDK lists installed workloads. Matching iOS template present (ios.zip, 172 MB). At this desktop checkpoint, device compilation was unverified; see the subsequent checkpoint below.
+
+## iOSProbe checkpoint — 2026-12-05 (reported, evidence pending)
+
+The project conversation reports a successful isolated iOSProbe: .NET 8 NativeAOT ARM64 compilation, Xcode build, IPA packaging, SideStore installation and execution on a physical iPad, with 8/8 probe tests passing. The probe source, raw test output and exact build configuration have not been located in this branch or independently verified. Do not treat this as evidence of a successful Godot C# export or full OpenCiv3 build, or assume MoonSharp-specific gates passed without the test breakdown.
+
+## Current next steps
+
+- [ ] Recover and commit the probe source, reproducible build instructions and device test breakdown; reconcile the validation gates above against that evidence.
+- [ ] Audit full OpenCiv3 NativeAOT/trimming compatibility, particularly MoonSharp registration and serialization.
+- [ ] Configure a minimal/full Godot C# iOS export as appropriate to the verified probe coverage.
+- [ ] Attempt full game compilation and resolve platform-specific failures.
+- [ ] Package and install the full game on iPad; validate launch, standalone map generation, turn progression and save/load.
+- [ ] Re-run desktop regression tests after code changes.
+
+The verified desktop baseline does not need to be repeated before beginning port work. Keep the upstream/default branch unchanged and do not commit proprietary assets or signing credentials.
